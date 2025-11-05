@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  moderate-service:
+    build: .
+    container_name: moderate_service
+    restart: always
+    ports:
+      - "4100:3100"
+    env_file:
+      - .env
+    networks:
+      - quiz-network
+
+networks:
+  quiz-network:
+    driver: bridge

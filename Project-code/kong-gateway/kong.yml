@@ -1,0 +1,27 @@
+_format_version: "2.1"
+
+services:
+  - name: question-service
+    url: http://10.1.0.4:4000
+    routes:
+      - name: question-route
+        paths:
+          - /
+          - /categories
+          - /question
+        strip_path: false
+    plugins:
+      - name: rate-limiting
+        config:
+          minute: 3
+          policy: local
+
+  - name: submit-service
+    url: http://10.1.0.5:4200
+    routes:
+      - name: submit-route
+        paths:
+          - /submit
+          - /submit/:category
+          - /docs
+          - /categories

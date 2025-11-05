@@ -1,0 +1,68 @@
+version: '3.9'
+
+services:
+  mysql:
+    image: mysql:latest
+    container_name: mysql_db
+    restart: always
+    profiles: ["mysql"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: quizdb
+      MYSQL_USER: quizuser
+      MYSQL_PASSWORD: quizpassword
+    ports:
+      - "4002:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - quiz-network
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongo_db
+    restart: always
+    profiles: ["mongo"]
+    ports:
+      - "4002:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - quiz-network
+
+  question-app:
+    build: ../backend/question-app
+    container_name: question_app
+    restart: always
+    profiles: ["default"]
+    ports:
+      - "4000:3000"
+    depends_on:
+      - ${DB_TYPE}
+    environment:
+      - DB_TYPE=${DB_TYPE}
+    networks:
+      - quiz-network
+
+  etl-service:
+    build: ../backend/etl-service
+    container_name: etl_service
+    restart: always
+    profiles: ["default"]
+    depends_on:
+      - ${DB_TYPE}
+    ports:
+      - "4001:3001"
+    environment:
+      - DB_TYPE=${DB_TYPE}
+    networks:
+      - quiz-network
+
+networks:
+  quiz-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  mongo_data:

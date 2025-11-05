@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  submit-app:
+    build: ../backend/submit-app
+    container_name: submit_app
+    restart: always
+    ports:
+      - "4200:3200"
+    depends_on:
+      - rabbitmq
+    volumes:
+      - category_cache:/cache
+    networks:
+      - quiz-network
+
+  rabbitmq:
+    image: "rabbitmq:3-management"
+    container_name: rmq-admin
+    restart: always
+    ports:
+      - "4201:5672"
+      - "5672:5672"
+      - "4202:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - quiz-network
+
+networks:
+  quiz-network:
+    driver: bridge
+
+volumes:
+  category_cache:

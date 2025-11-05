@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  kong:
+    image: kong:2.8.1
+    container_name: kong
+    restart: always
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: "/etc/kong/kong.yml"
+      KONG_PROXY_ACCESS_LOG: "/dev/stdout"
+      KONG_ADMIN_ACCESS_LOG: "/dev/stdout"
+      KONG_PROXY_ERROR_LOG: "/dev/stderr"
+      KONG_ADMIN_ERROR_LOG: "/dev/stderr"
+      KONG_ADMIN_LISTEN: "0.0.0.0:8445"
+      KONG_SSL_CERT: "/etc/letsencrypt/live/kong.centralindia.cloudapp.azure.com/fullchain.pem"
+      KONG_SSL_CERT_KEY: "/etc/letsencrypt/live/kong.centralindia.cloudapp.azure.com/privkey.pem"
+    ports:
+      - "80:8000"
+      - "443:8443"
+      - "8445:8445"
+    volumes:
+      - ./kong.yml:/etc/kong/kong.yml
+      - /etc/letsencrypt/live/kong.centralindia.cloudapp.azure.com/fullchain.pem:/etc/letsencrypt/live/kong.centralindia.cloudapp.azure.com/fullchain.pem
+      - /etc/letsencrypt/live/kong.centralindia.cloudapp.azure.com/privkey.pem:/etc/letsencrypt/live/kong.centralindia.cloudapp.azure.com/privkey.pem
+
+    networks:
+      - kong-network
+
+networks:
+  kong-network:
+    driver: bridge
